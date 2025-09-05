@@ -1,0 +1,108 @@
+# ========================================
+# n8n Workspace - Docker Compose Configuration
+# ========================================
+# Configuración optimizada para portabilidad y GitHub
+# Versión: 2.0
+# ========================================
+
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-container
+    
+    # Puerto configurable desde .env
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    
+    # Variables de entorno desde archivo .env
+    environment:
+      # Configuración básica
+      - GENERIC_TIMEZONE=${TIMEZONE:-UTC}
+      - N8N_HOST=${N8N_HOST:-0.0.0.0}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      
+      # Webhook URL (actualizada automáticamente por scripts)
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      
+      # Autenticación (configurable desde .env)
+      - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE:-false}
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-}
+      
+      # Base de datos
+      - DB_TYPE=${DB_TYPE:-sqlite}
+      - DB_SQLITE_DATABASE=${DB_SQLITE_DATABASE:-/home/node/.n8n/database.sqlite}
+      
+      # Configuración de seguridad
+      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
+      - N8N_METRICS=${N8N_METRICS:-false}
+      
+      # Configuración de logs
+      - N8N_LOG_LEVEL=${N8N_LOG_LEVEL:-info}
+      - N8N_LOG_OUTPUT=${N8N_LOG_OUTPUT:-console}
+      
+      # Configuración de workflows
+      - EXECUTIONS_PROCESS=${EXECUTIONS_PROCESS:-main}
+      - EXECUTIONS_TIMEOUT=${EXECUTIONS_TIMEOUT:-3600}
+      - EXECUTIONS_TIMEOUT_MAX=${EXECUTIONS_TIMEOUT_MAX:-7200}
+      
+      # Configuración de archivos
+      - N8N_BINARY_DATA_MODE=${N8N_BINARY_DATA_MODE:-filesystem}
+      - N8N_DEFAULT_BINARY_DATA_MODE=${N8N_DEFAULT_BINARY_DATA_MODE:-filesystem}
+      
+      # Configuración de red
+      - N8N_PAYLOAD_SIZE_MAX=${N8N_PAYLOAD_SIZE_MAX:-16}
+      
+      # Configuración de personalización
+      - N8N_PERSONALIZATION_ENABLED=${N8N_PERSONALIZATION_ENABLED:-true}
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=${N8N_VERSION_NOTIFICATIONS_ENABLED:-true}
+      
+      # Configuración de diagnósticos
+      - N8N_DIAGNOSTICS_ENABLED=${N8N_DIAGNOSTICS_ENABLED:-true}
+      
+      # Configuración de endpoints públicos
+      - N8N_DISABLE_PRODUCTION_MAIN_PROCESS=${N8N_DISABLE_PRODUCTION_MAIN_PROCESS:-false}
+    
+    # Volúmenes para persistencia de datos
+    volumes:
+      - ./n8n-data:/home/node/.n8n
+      # Opcional: montar directorio de workflows personalizados
+      # - ./custom-nodes:/home/node/.n8n/custom
+    
+    # Política de reinicio
+    restart: unless-stopped
+    
+    # Configuración de salud del contenedor
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Red personalizada
+    networks:
+      - n8n-network
+    
+    # Configuración de recursos (opcional)
+    deploy:
+      resources:
+        limits:
+          memory: ${N8N_MEMORY_LIMIT:-1G}
+        reservations:
+          memory: ${N8N_MEMORY_RESERVATION:-512M}
+
+# Configuración de redes
+networks:
+  n8n-network:
+    driver: bridge
+    name: n8n-workspace-network
+    
+# Configuración de volúmenes (opcional para datos compartidos)
+volumes:
+  n8n-data:
+    driver: local
+    name: n8n-workspace-data

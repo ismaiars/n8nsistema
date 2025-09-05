@@ -1,0 +1,252 @@
+# ========================================
+# .gitignore para n8n Workspace
+# ========================================
+
+# ==========================================
+# Archivos de Configuración Sensibles
+# ==========================================
+
+# Variables de entorno (contienen tokens y configuraciones sensibles)
+n8n-windows/.env
+
+# Logs de ngrok y n8n
+*.log
+n8n-windows/n8n-data/*.log
+n8n-windows/n8n-data/n8nEventLog*.log
+n8n-windows/n8n-data/crash.journal
+
+# ==========================================
+# Ejecutables y Binarios
+# ==========================================
+
+# ngrok ejecutable (se descarga automáticamente)
+ngrok.exe
+ngrok
+ngrok.zip
+
+# Otros ejecutables temporales
+*.exe
+*.msi
+*.dmg
+
+# ==========================================
+# Datos de n8n (Opcionales - Comentar si quieres sincronizar)
+# ==========================================
+
+# Base de datos SQLite (contiene workflows - MANTENER para sincronizar workflows)
+# n8n-windows/n8n-data/database.sqlite
+# n8n-windows/n8n-data/database.sqlite-shm
+# n8n-windows/n8n-data/database.sqlite-wal
+
+# Archivos binarios subidos (pueden ser grandes)
+n8n-windows/n8n-data/binaryData/
+
+# Configuraciones específicas del usuario
+n8n-windows/n8n-data/config/
+
+# Claves SSH generadas
+n8n-windows/n8n-data/ssh/
+
+# Repositorios Git clonados por n8n
+n8n-windows/n8n-data/git/
+
+# ==========================================
+# Docker y Contenedores
+# ==========================================
+
+# Volúmenes de Docker
+.docker/
+
+# Archivos temporales de Docker
+.dockerignore.bak
+
+# ==========================================
+# Sistema Operativo
+# ==========================================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ==========================================
+# Editores e IDEs
+# ==========================================
+
+# Visual Studio Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains IDEs
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ==========================================
+# Archivos Temporales y de Respaldo
+# ==========================================
+
+# Archivos temporales
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.orig
+
+# Archivos de intercambio
+*.swp
+*.swo
+
+# Archivos de log generales
+*.log
+logs/
+
+# ==========================================
+# Dependencias y Paquetes
+# ==========================================
+
+# Node.js (si se usan extensiones personalizadas)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Python (si se usan scripts de Python)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================================
+# Archivos de Red y Certificados
+# ==========================================
+
+# Certificados SSL
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# Archivos de configuración de red
+*.ovpn
+
+# ==========================================
+# Archivos de Prueba y Desarrollo
+# ==========================================
+
+# Archivos de prueba
+test-data/
+*.test
+
+# Archivos de desarrollo
+.env.local
+.env.development
+.env.test
+.env.production
+
+# ==========================================
+# Comentarios Útiles
+# ==========================================
+
+# IMPORTANTE: 
+# - El archivo .env contiene tokens sensibles - NUNCA subir
+# - database.sqlite contiene tus workflows - MANTENER comentado para sincronizar
+# - binaryData/ puede contener archivos grandes - excluir para ahorrar espacio
+# - ngrok.exe se descarga automáticamente - no necesario en Git
+
+# Para incluir workflows pero excluir datos sensibles:
+# 1. Mantén comentado: # n8n-windows/n8n-data/database.sqlite
+# 2. Mantén activo: n8n-windows/.env
+# 3. Mantén activo: n8n-windows/n8n-data/binaryData/
+
+# ==========================================
+# Archivos Específicos del Proyecto
+# ==========================================
+
+# Archivos de configuración temporal
+temp-config.*
+
+# Scripts de prueba personales
+test-*.ps1
+test-*.sh
+test-*.bat
+
+# Archivos de respaldo automático
+*-backup-*
+*-bak-*
+
+# URLs de ngrok temporales (para debugging)
+ngrok-urls.txt
+current-url.txt
