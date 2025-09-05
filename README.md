@@ -27,8 +27,8 @@ Antes de comenzar, asegúrate de tener instalado:
 
 ### 1. Clonar el Repositorio
 ```bash
-git clone https://github.com/tu-usuario/n8n-workspace.git
-cd n8n-workspace
+git clone https://github.com/ismaiars/n8nsistema
+cd n8nsistema
 ```
 
 ### 2. Ejecutar Instalación Automática
