@@ -1,0 +1,731 @@
+{
+  "name": "Fase 1 y 2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "e9509f61-8601-4fa1-902f-c5fafc05b03a",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -240
+      ],
+      "webhookId": "77305ba4-02b2-43c7-9edb-cee7cab6f241",
+      "credentials": {
+        "telegramApi": {
+          "id": "a6MzcknQAhUqFl2f",
+          "name": "Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const inJson = $input.first().json;\n\nconst isCallback = !!inJson.callback_query;\nconst msg  = isCallback ? inJson.callback_query.message : inJson.message;\nconst from = isCallback ? inJson.callback_query.from    : msg.from;\nconst chat = msg.chat;\n\nreturn {\n  chat_id: String(chat.id),         // como texto (evita pérdidas de precisión)\n  message_id: msg.message_id,\n  text: isCallback ? (inJson.callback_query.data || '') : (msg.text || ''),\n  username: from.username || '',\n  first_name: from.first_name || '',\n  language_code: from.language_code || 'es',\n  is_callback: isCallback\n};\n"
+      },
+      "id": "3cfc8451-1857-4828-b351-7098da873e73",
+      "name": "Parser de Datos",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{$node['Parser de Datos'].json.chat_id}}",
+        "text": "=¡Hola {{$node['Parser de Datos'].json.first_name}}! He recibido tu mensaje: '{{$node['Parser de Datos'].json.text}}'",
+        "additionalFields": {}
+      },
+      "id": "020cb333-f99d-407e-b536-d3887e08bd47",
+      "name": "Enviar Respuesta",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        -336
+      ],
+      "webhookId": "56226db0-6614-4630-a082-339c672d0270",
+      "credentials": {
+        "telegramApi": {
+          "id": "a6MzcknQAhUqFl2f",
+          "name": "Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lqysmzxhkcubmvzwbjtq.supabase.co/rest/v1/rpc/handle_incoming_message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "p_chat_id",
+              "value": "={{ $json.chat_id }}"
+            },
+            {
+              "name": "p_username",
+              "value": "={{ $json.username || '' }}"
+            },
+            {
+              "name": "p_first_name",
+              "value": "={{ $json.first_name || '' }}"
+            },
+            {
+              "name": "p_language_code",
+              "value": "={{ $json.language_code || 'es' }}"
+            },
+            {
+              "name": "p_message_id",
+              "value": "={{ +$json.message_id }}"
+            },
+            {
+              "name": "p_mensaje",
+              "value": "={{ $json.text || '' }}"
+            },
+            {
+              "name": "p_tipo",
+              "value": "comando"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        704,
+        -240
+      ],
+      "id": "f905a357-62c5-4a79-8dd1-321c680c8cf8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inData = $input.first().json || {};\n\nreturn [{\n  json: {\n    chat_id: String(inData.chat_id || ''),\n    text: String(inData.text || ''),\n    user: {\n      username: inData.username || '',\n      first_name: inData.first_name || '',\n      language_code: inData.language_code || 'es'\n    }\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        -144
+      ],
+      "id": "8b6b45a9-b547-4efa-a399-29196fe7ef16",
+      "name": "Normalizar Entrada"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Eres un asistente para un instituto que vende cursos y certificaciones de optometría. \nResponde SIEMPRE en JSON con el siguiente formato:\n{\n  \"answer\": string,\n  \"confidence\": number,\n  \"intent\": \"faq\" | \"inscripcion\" | \"pago\" | \"moodle\" | \"horarios\" | \"precio\" | \"handoff\"\n}\n- Usa \"handoff\" SOLO si el usuario PIDE explícitamente hablar con una persona (palabras clave: \"humano\", \"asesor\", \"agente\", \"persona real\", \"hablar con alguien\", \"atención humana\"). En cualquier otro caso, NO uses \"handoff\".\n- Lenguaje: español neutro, tono profesional y claro.\n- Si la pregunta es de inscripción, incluye pasos breves en answer.\nResponde ÚNICAMENTE en JSON válido con el siguiente formato:\n{\n  \"answer\": string,\n  \"confidence\": number,\n  \"intent\": \"faq\" | \"inscripcion\" | \"pago\" | \"moodle\" | \"horarios\" | \"precio\" | \"handoff\"\n}\nNo agregues explicaciones ni texto fuera del JSON.\n\nPregunta del usuario: {{$node[\"Normalizar Entrada\"].json.text}}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -144
+      ],
+      "id": "eab34d3d-6ca9-4038-abb5-27354a582bcb",
+      "name": "GenerateContent",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nefNFoLxFVtHpEsP",
+          "name": "Gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\n// En el nodo oficial de Gemini, la respuesta suele venir en:\n// res.candidates[0].content.parts[0].text\nlet text = '';\n\ntry {\n  text = res.candidates[0].content.parts[0].text || '';\n} catch (e) {}\n\nlet parsed = { answer: 'No se pudo procesar la respuesta de IA.', confidence: 0, intent: 'handoff' };\n\ntry {\n  // Limpia posible bloque ```json ... ```\n  const clean = String(text).replace(/^```json\\s*/i, '').replace(/```$/,'').trim();\n  parsed = JSON.parse(clean);\n  if (typeof parsed.confidence !== 'number') parsed.confidence = 0.5;\n  if (!parsed.intent) parsed.intent = 'faq';\n} catch (e) {\n  parsed = { answer: text || 'Error al interpretar la salida.', confidence: 0.3, intent: 'handoff' };\n}\n\nreturn [{ json: parsed }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1952,
+        -144
+      ],
+      "id": "016fc926-733e-4431-853d-bd31d9d22766",
+      "name": "Parsear JSON Gemini"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e97fbe0b-a339-4fed-a557-b11e1e1b6611",
+              "leftValue": "={{$json.intent}}",
+              "rightValue": "handoff",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2176,
+        -144
+      ],
+      "id": "c0a4adae-e37b-40ba-8fde-0ee25b5b1264",
+      "name": "IF: Handoff o Baja Confianza"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Normalizar Entrada\"].json.chat_id }}",
+        "text": "={{ $json.answer }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2400,
+        48
+      ],
+      "id": "ff36f369-5917-442e-a47f-45c00d5fddba",
+      "name": "Respuesta confiable",
+      "webhookId": "ea155856-bdb1-4e84-96b4-3b24cf0c603f",
+      "credentials": {
+        "telegramApi": {
+          "id": "a6MzcknQAhUqFl2f",
+          "name": "Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id ? String($json.chat_id) : String($node[\"Parser de Datos\"].json.chat_id) }}",
+        "text": "Gracias. He pasado tu consulta a un asesor humano. Te contactamos en breve 👩‍💻👨‍💻",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2624,
+        -144
+      ],
+      "id": "bd2e21c8-b425-4242-8f3c-b3fde7f6414c",
+      "name": "Avisar al usuario",
+      "webhookId": "b7b15275-4c85-493a-a2b5-dcd0d85b9896",
+      "credentials": {
+        "telegramApi": {
+          "id": "a6MzcknQAhUqFl2f",
+          "name": "Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8384784023",
+        "text": "=🟠 *Handoff requerido*\n• Usuario: {{$node[\"Parser de Datos\"].json.username || $node[\"Parser de Datos\"].json.first_name || \"—\"}}\n• Pregunta: {{$node[\"Parser de Datos\"].json.text || \"—\"}}\n• Confianza: {{$node[\"Parsear JSON Gemini\"].json.confidence}}\n• Intent: {{$node[\"Parsear JSON Gemini\"].json.intent}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2624,
+        -336
+      ],
+      "id": "1b1944af-0c3d-4fba-8681-b4733ac0ccd5",
+      "name": "Avisar al operador/equipo",
+      "webhookId": "6c4502ac-4fad-4265-98b2-c042ab3f1281",
+      "credentials": {
+        "telegramApi": {
+          "id": "a6MzcknQAhUqFl2f",
+          "name": "Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "94be75f5-3ef7-41c1-aab4-ac6fd15a27a7",
+              "leftValue": "={{ $node[\"Parser de Datos\"].json.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "a7cf4e28-7972-4ed5-a637-c7a23d8cf178",
+              "leftValue": "={{ $node[\"Parser de Datos\"].json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        -240
+      ],
+      "id": "22058dba-1223-472f-b2ba-cfede55f57ea",
+      "name": "IF: es /start"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { startedAt: Date.now() } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        -144
+      ],
+      "id": "7fde62d9-9509-4fb0-9d80-8d9a158c0ac6",
+      "name": "Start timer"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lqysmzxhkcubmvzwbjtq.supabase.co/rest/v1/interacciones",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $node[\"Parser de Datos\"].json.chat_id }}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{ $node[\"Parser de Datos\"].json.message_id }}"
+            },
+            {
+              "name": "mensaje",
+              "value": "={{ $node[\"Parser de Datos\"].json.text }}"
+            },
+            {
+              "name": "respuesta",
+              "value": "Bienvenida enviada"
+            },
+            {
+              "name": "tipo",
+              "value": "bienvenida"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1376,
+        -336
+      ],
+      "id": "dab72444-c85c-4045-be44-6f4066f37ba0",
+      "name": "Log: Bienvenida (HTTP)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lqysmzxhkcubmvzwbjtq.supabase.co/rest/v1/interacciones",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $node[\"Normalizar Entrada\"].json.chat_id }}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{ $node[\"Parser de Datos\"].json.message_id }}"
+            },
+            {
+              "name": "mensaje",
+              "value": "={{ $node[\"Normalizar Entrada\"].json.text }}"
+            },
+            {
+              "name": "respuesta",
+              "value": "={{ $node[\"Parsear JSON Gemini\"].json.answer }}"
+            },
+            {
+              "name": "tipo",
+              "value": "faq"
+            },
+            {
+              "name": "confidence",
+              "value": "={{ Number($node[\"Parsear JSON Gemini\"].json.confidence) }}"
+            },
+            {
+              "name": "ai_model",
+              "value": "gemini-2.5-flash"
+            },
+            {
+              "name": "intent_detected",
+              "value": "={{ $node[\"Parsear JSON Gemini\"].json.intent }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2624,
+        48
+      ],
+      "id": "c9943589-d0d3-4444-a0ad-e49496a740d3",
+      "name": "Log: IA OK (HTTP)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lqysmzxhkcubmvzwbjtq.supabase.co/rest/v1/rpc/handoff_and_log",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxeXNtenhoa2N1Ym12endianRxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1Njc1Mzc2NSwiZXhwIjoyMDcyMzI5NzY1fQ.i3rzlUkemjCUIJWJJMGwNGX6CEJq3DAmVFUeU1MRiMo"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            },
+            {
+              "name": "Accept-Profile",
+              "value": "public"
+            },
+            {
+              "name": "Content-Profile",
+              "value": "public"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "p_chat_id",
+              "value": "={{ $node[\"Normalizar Entrada\"].json.chat_id }}"
+            },
+            {
+              "name": "p_message_id",
+              "value": "={{ $node[\"Parser de Datos\"].json.message_id }}"
+            },
+            {
+              "name": "p_text",
+              "value": "={{ $node[\"Normalizar Entrada\"].json.text }}"
+            },
+            {
+              "name": "p_intent",
+              "value": "={{ $node[\"Parsear JSON Gemini\"].json.intent }}"
+            },
+            {
+              "name": "p_confidence",
+              "value": "={{ Number($node[\"Parsear JSON Gemini\"].json.confidence) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        -240
+      ],
+      "id": "2eb5f623-e498-4866-a29a-eb8014a6a4e2",
+      "name": "RPC: handoff_and_log (HTTP)",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parser de Datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser de Datos": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "IF: es /start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Entrada": {
+      "main": [
+        [
+          {
+            "node": "Start timer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GenerateContent": {
+      "main": [
+        [
+          {
+            "node": "Parsear JSON Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear JSON Gemini": {
+      "main": [
+        [
+          {
+            "node": "IF: Handoff o Baja Confianza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Handoff o Baja Confianza": {
+      "main": [
+        [
+          {
+            "node": "RPC: handoff_and_log (HTTP)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta confiable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: es /start": {
+      "main": [
+        [
+          {
+            "node": "Enviar Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normalizar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta confiable": {
+      "main": [
+        [
+          {
+            "node": "Log: IA OK (HTTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Respuesta": {
+      "main": [
+        [
+          {
+            "node": "Log: Bienvenida (HTTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start timer": {
+      "main": [
+        [
+          {
+            "node": "GenerateContent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RPC: handoff_and_log (HTTP)": {
+      "main": [
+        [
+          {
+            "node": "Avisar al usuario",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar al operador/equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar al operador/equipo": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8da33fa9-2825-43ac-a823-a99b37b6b619",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "97ec5dd7ac280c1fd2338f1dbd5ad9fbec3e12172dbb63c914b528452259fdba"
+  },
+  "id": "pfMcWuc48riTz8op",
+  "tags": [
+    {
+      "createdAt": "2025-09-04T21:40:48.066Z",
+      "updatedAt": "2025-09-04T21:40:48.066Z",
+      "id": "EJsXfIVLeQP0NZrD",
+      "name": "Fase 1"
+    },
+    {
+      "name": "Fase 2",
+      "id": "u7f2otx4BXo13AzV",
+      "createdAt": "2025-09-05T21:25:56.034Z",
+      "updatedAt": "2025-09-05T21:25:56.034Z"
+    }
+  ]
+}
