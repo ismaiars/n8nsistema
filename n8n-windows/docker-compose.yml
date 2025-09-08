@@ -26,6 +26,7 @@ services:
       
       # Webhook URL (actualizada automáticamente por scripts)
       - WEBHOOK_URL=${WEBHOOK_URL}
+      - N8N_WEBHOOK_URL=${WEBHOOK_URL}
       
       # Autenticación (configurable desde .env)
       - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE:-false}
